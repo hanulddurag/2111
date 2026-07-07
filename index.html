@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2-1-1 (1) 읽기 과정의 점검과 조정</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 기본 스타일 */
+        body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; background-color: #f8fafc; }
+        
+        /* 유틸리티 및 상태 색상 */
+        .hidden-section { display: none; }
+        .correct-bg { background-color: #dcfce7 !important; border-color: #22c55e !important; }
+        .wrong-bg { background-color: #fee2e2 !important; border-color: #ef4444 !important; }
+        
+        /* 플래시 카드 스타일 (예문 추가 및 글자 크기 확대로 높이 증가) */
+        .flashcard-container { perspective: 1000px; height: 220px; }
+        .flashcard {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flashcard.is-flipped { transform: rotateY(180deg); }
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            word-break: keep-all;
+            text-align: center;
+            flex-direction: column;
+        }
+        .flashcard-front { background-color: #ffffff; border: 2px solid #93c5fd; font-size: 1.5rem; font-weight: bold; color: #1e3a8a; }
+        .flashcard-back { background-color: #eff6ff; border: 2px solid #bfdbfe; font-size: 1rem; color: #374151; transform: rotateY(180deg); overflow-y: auto; }
+
+        /* 단어 슈팅 게임 스타일 */
+        .falling-word {
+            position: absolute;
+            transition: top 0.1s linear;
+            padding: 8px 16px;
+            background-color: white;
+            border-radius: 9999px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            font-weight: bold;
+            color: #1e40af;
+            white-space: nowrap;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .falling-word .meaning { font-size: 0.7rem; color: #6b7280; font-weight: normal; margin-top: 2px; }
+        
+        /* 탭 버튼 스타일 트랜지션 */
+        .tab-btn { transition: all 0.2s ease-in-out; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col">
+
+    <!-- 상단 헤더 (네비게이션 분리) -->
+    <header class="bg-[#1e3a8a] text-white shadow-md z-50">
+        <div class="max-w-5xl mx-auto px-4 py-8 flex flex-col items-start">
+            <span class="text-blue-300 text-base font-semibold mb-2 tracking-wide">2학년 1학기</span>
+            <h1 class="text-3xl md:text-4xl font-extrabold">2-1-1 (1) 읽기 과정의 점검과 조정</h1>
+        </div>
+    </header>
+
+    <!-- 중앙 정렬 네비게이션 (헤더 아래 분리, 글자 크기 업) -->
+    <div class="bg-white shadow-sm sticky top-0 z-40 border-b border-gray-200">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex justify-center">
+            <nav class="flex justify-center flex-wrap gap-3 md:gap-6 w-full">
+                <button onclick="showSection('concept')" id="btn-concept" class="tab-btn bg-blue-600 text-white font-bold border-blue-600 px-6 py-3 rounded-full border transition text-lg md:text-xl active">개념 정리</button>
+                <button onclick="showSection('material')" id="btn-material" class="tab-btn bg-white text-gray-600 border-gray-300 hover:bg-blue-50 px-6 py-3 rounded-full border transition text-lg md:text-xl">제재 정리</button>
+                <button onclick="showSection('vocab')" id="btn-vocab" class="tab-btn bg-white text-gray-600 border-gray-300 hover:bg-blue-50 px-6 py-3 rounded-full border transition text-lg md:text-xl">어휘 정리</button>
+                <button onclick="showSection('quiz')" id="btn-quiz" class="tab-btn bg-white text-gray-600 border-gray-300 hover:bg-blue-50 px-6 py-3 rounded-full border transition text-lg md:text-xl">형성 평가</button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="flex-grow max-w-5xl mx-auto px-4 py-10 w-full">
+
+        <!-- 1. 개념 정리 섹션 -->
+        <section id="sec-concept" class="bg-white rounded-2xl shadow-lg p-6 md:p-10 space-y-10">
+            <h2 class="text-2xl font-bold text-blue-800 border-b-2 border-blue-200 pb-2">📖 읽기 과정의 점검과 조정이란?</h2>
+            
+            <div class="space-y-10 text-lg leading-relaxed">
+                <!-- 개념 -->
+                <div class="flex items-start">
+                    <div class="w-8 shrink-0 text-xl pt-0.5 text-center">📍</div>
+                    <div class="flex-grow">
+                        <h3 class="text-xl font-bold text-blue-900 mb-3">개념</h3>
+                        <div class="p-6 bg-blue-50 rounded-xl border border-blue-100">
+                            자신의 <strong>독서 상황</strong>과 <strong>읽기 전·중·후 과정</strong>에 따라 점검하고 조정하며 <strong>능동적으로 글을 읽는 것</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 읽기 과정별 방법 -->
+                <div class="flex items-start">
+                    <div class="w-8 shrink-0 text-xl pt-0.5 text-center">📍</div>
+                    <div class="flex-grow">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">과정별 점검 및 조정 방법</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="p-5 bg-gray-50 rounded-r-lg border-l-4 border-indigo-500">
+                                <h4 class="font-bold text-indigo-700 mb-2">[읽기 전]</h4>
+                                <ul class="list-none space-y-1 text-gray-700 pl-3">
+                                    <li class="relative pl-4"><span class="absolute left-0 top-0 text-indigo-500 font-bold">•</span>제목이나 차례 등 <strong>훑어보기</strong></li>
+                                    <li class="relative pl-4"><span class="absolute left-0 top-0 text-indigo-500 font-bold">•</span>글의 <strong>내용 예측하기</strong></li>
+                                    <li class="relative pl-4"><span class="absolute left-0 top-0 text-indigo-500 font-bold">•</span>궁금하거나 <strong>알고 싶은 내용 정리하기</strong></li>
+                                    <li class="relative pl-4"><span class="absolute left-0 top-0 text-indigo-500 font-bold">•</span><strong>배경지식 떠올리기</strong></li>
+                                </ul>
+                            </div>
+
+                            <div class="p-5 bg-gray-50 rounded-r-lg border-l-4 border-emerald-500">
+                                <h4 class="font-bold text-emerald-700 mb-2">[읽는 중]</h4>
+                                <ul class="list-none space-y-1 text-gray-700 pl-3">
+                                    <li class="relative pl-4"><span class="absolute left-0 top-0 text-emerald-500 font-bold">•</span><strong>중심 내용 파악하기</strong></li>
+                                    <li class="relative pl-4"><span class="absolute left-0 top-0 text-emerald-500 font-bold">•</span><strong>궁금한 점 찾아보기</strong> (예: 모르는 어휘 뜻 찾기)</li>
+                                    <li class="relative pl-4"><span class="absolute left-0 top-0 text-emerald-500 font-bold">•</span>읽기 전 질문한 내용 확인하기 및 <strong>질문하고 답 찾기</strong></li>
+                                    <li class="relative pl-4"><span class="absolute left-0 top-0 text-emerald-500 font-bold">•</span>이어질 내용 예측하기</li>
+                                    <li class="relative pl-4"><span class="absolute left-0 top-0 text-emerald-500 font-bold">•</span><strong>이해도 점검하기</strong> (이해되지 않는 부분 다시 읽기 등)</li>
+                                    <li class="relative pl-4"><span class="absolute left-0 top-0 text-emerald-500 font-bold">•</span>글쓴이의 의도 파악 및 공감/비판하기</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-5 bg-gray-50 rounded-r-lg border-l-4 border-amber-500">
+                                <h4 class="font-bold text-amber-700 mb-2">[읽은 후]</h4>
+                                <ul class="list-none space-y-1 text-gray-700 pl-3">
+                                    <li class="relative pl-4"><span class="absolute left-0 top-0 text-amber-500 font-bold">•</span><strong>중심 내용 요약하기</strong> 및 <strong>주제 파악하기</strong></li>
+                                    <li class="relative pl-4"><span class="absolute left-0 top-0 text-amber-500 font-bold">•</span>새롭게 <strong>알게 된 점이나 깨달은 점 정리하기</strong></li>
+                                    <li class="relative pl-4"><span class="absolute left-0 top-0 text-amber-500 font-bold">•</span>더 알고 싶은 내용 찾아보기</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 효과 (타이틀과 설명 박스 분리) -->
+                <div class="flex items-start">
+                    <div class="w-8 shrink-0 text-xl pt-0.5 text-center">📍</div>
+                    <div class="flex-grow">
+                        <h3 class="text-xl font-bold text-purple-900 mb-3">점검하고 조정하며 읽기의 효과</h3>
+                        <div class="p-6 bg-purple-50 rounded-xl border border-purple-100">
+                            <ul class="list-none space-y-3 text-purple-900">
+                                <li class="relative pl-4"><span class="absolute left-0 top-0 font-bold">•</span>글의 내용을 <strong>깊이 있게 이해함</strong></li>
+                                <li class="relative pl-4"><span class="absolute left-0 top-0 font-bold">•</span><strong>읽기 목적을 효과적으로 달성함</strong></li>
+                                <li class="relative pl-4"><span class="absolute left-0 top-0 font-bold">•</span>자신에게 부족한 점을 알고 이를 보완하여 <strong>능동적인 독자로 성장함</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 제재 정리 섹션 -->
+        <section id="sec-material" class="hidden-section bg-white rounded-2xl shadow-lg p-6 md:p-10 space-y-12">
+            <h2 class="text-3xl font-bold text-blue-800 border-b-2 border-blue-200 pb-3">📝 제재 정리: 우리는 왜 첫사랑 이야기를 좋아할까</h2>
+            
+            <!-- 핵심 정리 도표 -->
+            <div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">📊 핵심 정리</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-lg">
+                        <tbody>
+                            <tr class="border-b"><th class="py-4 px-5 bg-gray-100 font-bold w-20 md:w-28 text-center rounded-tl-lg whitespace-nowrap">갈래</th><td class="py-4 px-5 border-l">설명하는 글</td></tr>
+                            <tr class="border-b"><th class="py-4 px-5 bg-gray-100 font-bold text-center">성격</th><td class="py-4 px-5 border-l">설명적, 예시적, 분석적</td></tr>
+                            <tr class="border-b"><th class="py-4 px-5 bg-gray-100 font-bold text-center">소재</th><td class="py-4 px-5 border-l">한계 효용 체감의 법칙</td></tr>
+                            <tr class="border-b"><th class="py-4 px-5 bg-gray-100 font-bold text-center">주제</th><td class="py-4 px-5 border-l text-blue-700 font-semibold">일상에서 경험할 수 있는 한계 효용 체감의 법칙</td></tr>
+                            <tr><th class="py-4 px-5 bg-gray-100 font-bold text-center rounded-bl-lg align-top">특징</th><td class="py-4 px-5 border-l">
+                                <ul class="list-disc list-outside ml-6 space-y-2">
+                                    <li>생활 속에서 쉽게 접할 수 있는 <strong>사례를 제시하여 독자의 흥미를 유발함.</strong></li>
+                                    <li>인간의 심리를 경제 원리에 대입하여 분석함.</li>
+                                    <li>정의, 예시 등 다양한 방법을 활용하여 경제학 개념을 쉽게 설명함.</li>
+                                </ul>
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 글의 구조 (가로 1단, 타이틀 분리) -->
+            <div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">🏗️ 글의 구조</h3>
+                <div class="space-y-8">
+                    <!-- 처음 -->
+                    <div>
+                        <h4 class="text-xl font-extrabold text-blue-800 mb-3 inline-block border-b-2 border-blue-400">처음</h4>
+                        <div class="bg-blue-50 p-6 rounded-lg border border-blue-200 ml-[1.25rem]">
+                            <p class="text-lg text-gray-800 leading-relaxed">사람들이 유독 첫사랑을 잊지 못하고 첫사랑 이야기를 좋아하는 까닭에 관한 질문을 던짐.</p>
+                        </div>
+                    </div>
+                    <!-- 중간 -->
+                    <div>
+                        <h4 class="text-xl font-extrabold text-indigo-800 mb-3 inline-block border-b-2 border-indigo-400">중간</h4>
+                        <div class="bg-indigo-50 p-6 rounded-lg border border-indigo-200 ml-[1.25rem]">
+                            <p class="text-lg text-gray-800 leading-relaxed">무한 리필 식당의 사례를 들어 <strong>'한계 효용 체감의 법칙'</strong>을 설명함.</p>
+                        </div>
+                    </div>
+                    <!-- 끝 -->
+                    <div>
+                        <h4 class="text-xl font-extrabold text-purple-800 mb-3 inline-block border-b-2 border-purple-400">끝</h4>
+                        <div class="bg-purple-50 p-6 rounded-lg border border-purple-200 ml-[1.25rem]">
+                            <p class="text-lg text-gray-800 leading-relaxed">첫사랑이 특별한 추억으로 남는 까닭을 한계 효용 체감의 법칙으로 설명함.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 점검 조정 활동 내용 -->
+            <div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">🔍 본문 속 점검·조정 활동 찾기 (서아의 예)</h3>
+                <div class="space-y-5 text-lg">
+                    <div class="flex flex-col md:flex-row bg-gray-50 rounded-lg border border-gray-200 overflow-hidden shadow-sm">
+                        <div class="bg-gray-200 p-5 font-bold text-xl md:w-32 shrink-0 flex items-center justify-center text-gray-700">읽기 전</div>
+                        <div class="p-5 flex-grow">차례를 훑어보고 각 글의 부제(소설 제목과 경제 원리)를 확인하여 글의 <strong>내용을 예측</strong>함.</div>
+                    </div>
+                    <div class="flex flex-col md:flex-row bg-gray-50 rounded-lg border border-gray-200 overflow-hidden shadow-sm">
+                        <div class="bg-gray-200 p-5 font-bold text-xl md:w-32 shrink-0 flex items-center justify-center text-gray-700">읽는 중</div>
+                        <div class="p-5 flex-grow">
+                            <ul class="list-disc list-outside ml-6 space-y-2">
+                                <li>뜻을 잘 모르는 '재화'라는 <strong>단어의 뜻을 국어사전이나 앞뒤 문맥을 통해 찾아봄.</strong></li>
+                                <li>무한 리필 식당이 유지되는 이유가 이해되지 않자, <strong>글의 내용을 다시 차례대로 정리하며 이해도를 점검</strong>함.</li>
+                                <li>글쓴이의 의도(소나기 언급 이유 등)를 파악하며 읽음.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="flex flex-col md:flex-row bg-gray-50 rounded-lg border border-gray-200 overflow-hidden shadow-sm">
+                        <div class="bg-gray-200 p-5 font-bold text-xl md:w-32 shrink-0 flex items-center justify-center text-gray-700">읽은 후</div>
+                        <div class="p-5 flex-grow">한계 효용 체감의 법칙이 적용된 첫 여행, 두발자전거 타기 등의 <strong>또 다른 예를 찾아봄 (새롭게 깨달은 점 정리 및 확장).</strong></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 어휘 정리 및 게임 섹션 -->
+        <section id="sec-vocab" class="hidden-section bg-white rounded-2xl shadow-lg p-6 md:p-10 space-y-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end border-b-2 border-blue-200 pb-3 gap-4">
+                <h2 class="text-3xl font-bold text-blue-800">🎮 어휘 플래시 카드 & 게임</h2>
+                <div id="vocab-toggle-btns" class="space-x-2 shrink-0">
+                    <button onclick="toggleVocabMode('study')" id="btn-study-mode" class="px-4 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition">어휘 학습</button>
+                    <button onclick="toggleVocabMode('game')" id="btn-game-mode" class="px-4 py-2 bg-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-300 transition">단어 게임</button>
+                </div>
+            </div>
+
+            <!-- 학습 모드 -->
+            <div id="vocab-study-area">
+                <p class="text-gray-600 mb-6 text-center text-lg">카드를 클릭하면 단어의 뜻과 <strong>예문</strong>을 확인할 수 있습니다!</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-4" id="vocab-list-container">
+                    <!-- JS로 플래시 카드가 렌더링됨 -->
+                </div>
+                <div class="mt-10 text-center">
+                    <button onclick="toggleVocabMode('game')" class="bg-blue-600 hover:bg-blue-700 text-white text-xl font-bold py-4 px-10 rounded-full shadow-lg transform transition hover:scale-105">학습 완료! 게임하러 가기 🚀</button>
+                </div>
+            </div>
+
+            <!-- 게임 모드 -->
+            <div id="vocab-game-area" class="hidden">
+                <div class="flex justify-between items-center mb-4 bg-gray-100 p-4 rounded-lg">
+                    <div class="text-2xl font-bold text-blue-800">점수: <span id="game-score">0</span></div>
+                    <div class="text-2xl font-bold text-red-600">남은 기회: <span id="game-lives">5</span> ❤️</div>
+                </div>
+                
+                <div id="game-board" class="relative w-full h-[450px] bg-blue-50 border-2 border-blue-200 rounded-lg overflow-hidden mb-4 shadow-inner">
+                    <div id="game-start-overlay" class="absolute inset-0 bg-black/60 flex flex-col items-center justify-center z-10 text-white">
+                        <h3 class="text-3xl font-bold mb-3">단어 슈팅 게임</h3>
+                        <p class="mb-8 text-center px-4 text-lg">떨어지는 단어를 입력창에 정확히 타이핑하고 엔터를 누르세요.<br><span class="text-yellow-300 text-base">단어를 맞추면 뜻을 복습할 수 있습니다!</span></p>
+                        <button onclick="startGame()" class="bg-green-500 hover:bg-green-600 px-8 py-3 rounded-full font-bold text-xl transition transform hover:scale-110">게임 시작</button>
+                    </div>
+                    <div id="game-over-overlay" class="absolute inset-0 bg-red-900/90 flex flex-col items-center justify-center z-10 text-white hidden">
+                        <h3 class="text-4xl font-bold mb-4">게임 종료!</h3>
+                        <p class="mb-6 text-2xl">최종 점수: <span id="final-score" class="font-bold text-yellow-300"></span>점</p>
+                        <button onclick="resetGame()" class="bg-white text-red-900 hover:bg-gray-200 px-8 py-3 rounded-full font-bold text-xl transition">다시 하기</button>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <input type="text" id="game-input" disabled class="flex-grow p-4 border-2 border-blue-300 rounded-lg focus:outline-none focus:border-blue-600 text-2xl text-center font-bold" placeholder="게임이 시작되면 입력하세요" autocomplete="off">
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 형성 평가 섹션 -->
+        <section id="sec-quiz" class="hidden-section bg-white rounded-2xl shadow-lg p-6 md:p-10 space-y-8">
+            <h2 class="text-3xl font-bold text-blue-800 border-b-2 border-blue-200 pb-3">📝 소단원 실시간 형성 평가</h2>
+            
+            <!-- 인적 사항 입력 -->
+            <div id="quiz-intro" class="max-w-lg mx-auto bg-gray-50 p-8 rounded-xl border border-gray-200 shadow-sm text-center">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">평가 시작 전 인적 사항을 입력하세요</h3>
+                <div class="space-y-5 text-left">
+                    <div class="flex gap-3">
+                        <div class="w-1/2">
+                            <label class="block text-base font-bold text-gray-700 mb-1">학년</label>
+                            <input type="number" id="info-grade" min="1" max="3" class="w-full p-3 border rounded focus:ring-2 focus:ring-blue-400 outline-none text-lg">
+                        </div>
+                        <div class="w-1/2">
+                            <label class="block text-base font-bold text-gray-700 mb-1">반</label>
+                            <input type="number" id="info-class" min="1" max="20" class="w-full p-3 border rounded focus:ring-2 focus:ring-blue-400 outline-none text-lg">
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="w-1/3">
+                            <label class="block text-base font-bold text-gray-700 mb-1">번호</label>
+                            <input type="number" id="info-num" min="1" max="50" class="w-full p-3 border rounded focus:ring-2 focus:ring-blue-400 outline-none text-lg">
+                        </div>
+                        <div class="w-2/3">
+                            <label class="block text-base font-bold text-gray-700 mb-1">이름</label>
+                            <input type="text" id="info-name" class="w-full p-3 border rounded focus:ring-2 focus:ring-blue-400 outline-none text-lg">
+                        </div>
+                    </div>
+                </div>
+                <button onclick="startQuiz()" class="mt-8 w-full bg-blue-600 hover:bg-blue-700 text-white text-xl font-bold py-4 rounded-lg shadow transition">평가 시작하기</button>
+            </div>
+
+            <!-- 문제 영역 (실시간 채점) -->
+            <div id="quiz-area" class="hidden">
+                <div class="bg-blue-50 text-blue-900 p-5 rounded-lg mb-8 font-bold flex flex-col md:flex-row justify-between items-center text-lg">
+                    <span id="student-display-info" class="mb-2 md:mb-0"></span>
+                    <span>총 10문제 (정답 선택 시 자동 채점)</span>
+                </div>
+                
+                <form id="quiz-form" onsubmit="submitQuiz(event)">
+                    <div id="questions-container" class="space-y-10">
+                        <!-- JS로 문제 렌더링 -->
+                    </div>
+                    
+                    <div class="mt-12 border-t pt-8 text-center">
+                        <button type="submit" id="quiz-submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-2xl py-4 px-12 rounded-full shadow-xl transition">최종 결과 제출하기</button>
+                    </div>
+                </form>
+
+                <!-- 최종 결과 영역 -->
+                <div id="quiz-result" class="hidden mt-10 p-8 bg-gray-50 rounded-2xl border-4 border-indigo-200 text-center">
+                    <h3 class="text-3xl font-bold text-gray-800 mb-3">제출 완료! 수고하셨습니다.</h3>
+                    <p class="text-5xl font-extrabold text-indigo-600 mb-5" id="quiz-score-display">0 / 100점</p>
+                    <p class="text-lg text-gray-600 mb-8" id="submit-status-msg">결과가 정상적으로 선생님께 전송되었습니다. 오답은 해설을 읽고 복습해 보세요.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="bg-gray-800 text-gray-400 text-center py-6 mt-auto">
+        <p>중학교 국어 2-1 | 단원 1-1. 읽기 과정의 점검과 조정</p>
+    </footer>
+
+    <!-- JavaScript 로직 -->
+    <script>
+        // --- 1. 네비게이션 로직 ---
+        function showSection(sectionId) {
+            ['concept', 'material', 'vocab', 'quiz'].forEach(id => {
+                document.getElementById('sec-' + id).classList.add('hidden-section');
+                
+                // 비활성 스타일 적용
+                const btn = document.getElementById('btn-' + id);
+                btn.className = 'tab-btn bg-white text-gray-600 border-gray-300 hover:bg-blue-50 px-6 py-3 rounded-full border transition text-lg md:text-xl';
+            });
+            
+            document.getElementById('sec-' + sectionId).classList.remove('hidden-section');
+            
+            // 활성 스타일 적용
+            const activeBtn = document.getElementById('btn-' + sectionId);
+            activeBtn.className = 'tab-btn bg-blue-600 text-white font-bold border-blue-600 px-6 py-3 rounded-full border transition text-lg md:text-xl active';
+        }
+
+        // --- 2. 어휘 데이터 및 게임 로직 (예문 포함) ---
+        const vocabList = [
+            { word: "능동적", meaning: "스스로 일으키거나 움직이는 것", example: "모둠 활동을 할 때에는 능동적으로 참여하는 자세가 필요하다." },
+            { word: "점검", meaning: "낱낱이 검사함", example: "우리는 인원 점검이 끝나자 곧바로 출발했다." },
+            { word: "조정", meaning: "기준이나 실정에 맞게 정돈함", example: "일이 예상대로 진행되지 않아서 일정 조정이 필요하다." },
+            { word: "기회비용", meaning: "선택함으로 인해 포기해야 하는 가치", example: "기회비용이 적은 쪽이 비교적 우위에 놓이게 된다." },
+            { word: "매몰 비용", meaning: "지출한 비용 중 회수할 수 없는 비용", example: "매몰 비용에 연연하면 올바른 결정을 내리기 어렵다." },
+            { word: "소비", meaning: "욕망 충족을 위해 재화나 용역을 소모하는 일", example: "젊은 층의 소비가 계속해서 증가하고 있다." },
+            { word: "열광하다", meaning: "너무 기뻐 미친 듯이 날뛰다", example: "관중들은 등장한 유명 선수들에게 열광하였다." },
+            { word: "재화", meaning: "바라는 바를 충족시켜 주는 물건", example: "세상의 재화는 한정되어 있는데 욕망은 무한하다." },
+            { word: "정도", meaning: "성질이나 가치의 분량이나 수준", example: "이 문제는 중학생이라면 충분히 풀 정도였다." },
+            { word: "체감", meaning: "차례로 덜어 감 (점점 줄어듦)", example: "경제 성장률 체감의 원인을 분석해야 한다." },
+            { word: "총효용", meaning: "얻어지는 효용의 누적된 크기", example: "같은 경험을 하더라도 사람마다 총효용은 달라질 수 있다." },
+            { word: "한계 효용", meaning: "최후의 한 단위로부터 얻어지는 만족도", example: "한계 효용 체감의 법칙은 일상에서도 적용된다." },
+            { word: "수준", meaning: "가치나 질 등의 기준이 되는 표준", example: "학생들의 학력 수준을 평가하기 위해 시험을 치렀다." },
+            { word: "성숙하다", meaning: "경험이나 습관을 쌓아 익숙해지다", example: "어려움을 극복하며 그는 정신적으로 더욱 성숙해졌다." },
+            { word: "성찰", meaning: "자기 마음을 반성하고 살핌", example: "조용한 곳에서 깊은 자기 성찰의 시간을 가졌다." },
+            { word: "문학", meaning: "사상이나 감정을 언어로 표현한 예술", example: "우리는 국어 시간에 다양한 한국 문학 작품을 감상했다." },
+            { word: "전공하다", meaning: "어느 한 분야를 전문적으로 연구하다", example: "그는 대학교에서 경제학을 전공하고 있다." },
+            { word: "엮다", meaning: "소재를 일정한 순서와 체계에 맞추어 짜다", example: "자신의 경험담을 재미있게 엮어 한 권의 책으로 냈다." },
+            { word: "부제", meaning: "제목에 덧붙어 그것을 보충하는 제목", example: "이 책은 본래 제목 아래에 긴 부제가 달려 있다." },
+            { word: "경제적", meaning: "생산·분배·소비하는 활동에 관한 것", example: "새로운 기술 개발은 큰 경제적 가치를 창출한다." },
+            { word: "매몰", meaning: "보이지 아니하게 파묻히거나 파묻음", example: "폭설로 인해 산간 마을이 눈 속에 매몰되었다." },
+            { word: "사치", meaning: "필요 이상의 돈이나 물건을 씀", example: "분수에 맞지 않는 사치를 부리는 것은 좋지 않다." },
+            { word: "비합리적", meaning: "정당한 이치나 도리에 맞지 않는 것", 단어: false, example: "그의 결정은 다소 비합리적인 면이 있었다." },
+            { word: "배경지식", meaning: "글을 읽기 전 이미 머릿속에 들어 있는 지식", example: "배경지식을 활성화하면 글을 더 잘 이해할 수 있다." },
+            { word: "추론", meaning: "미루어 생각하여 논함", example: "단서들을 모아 범인이 누구일지 추론해 보았다." },
+            { word: "예측", meaning: "미리 헤아려 짐작함", example: "앞으로 일어날 경제 상황을 정확히 예측하기란 어렵다." },
+            { word: "맥락", meaning: "사물 따위가 서로 이어져 있는 관계나 연관", example: "모르는 단어는 앞뒤 문장의 맥락을 통해 뜻을 유추했다." },
+            { word: "공감", meaning: "남의 주장이나 감정에 자기도 그렇다고 느낌", example: "친구의 슬픈 이야기에 깊이 공감하며 위로해 주었다." },
+            { word: "비판", meaning: "옳고 그름을 판단하거나 잘못된 점을 지적함", example: "신문 기사는 정부의 정책을 날카롭게 비판하고 있다." },
+            { word: "요약", meaning: "말이나 글의 요점을 잡아서 간추림", example: "긴 글을 읽고 핵심 내용만 짧게 요약해 보았다." }
+        ];
+
+        // 플래시 카드 뒤집기 함수
+        function toggleCard(el) {
+            el.querySelector('.flashcard').classList.toggle('is-flipped');
+        }
+
+        // 플래시 카드 렌더링 (예문 포함)
+        const vocabContainer = document.getElementById('vocab-list-container');
+        vocabList.forEach((v) => {
+            vocabContainer.innerHTML += `
+                <div class="flashcard-container" onclick="toggleCard(this)">
+                    <div class="flashcard">
+                        <div class="flashcard-face flashcard-front">
+                            ${v.word}
+                        </div>
+                        <div class="flashcard-face flashcard-back">
+                            <span class="font-extrabold text-blue-800 mb-1 border-b border-blue-200 w-full text-center pb-1 text-lg">${v.word}</span>
+                            <span class="text-base mt-1 font-semibold text-gray-800 break-keep">${v.meaning}</span>
+                            <span class="text-sm mt-2 text-gray-700 font-bold break-keep bg-blue-100 p-2 rounded-lg leading-snug">" ${v.example} "</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        // 어휘 모드 토글
+        function toggleVocabMode(mode) {
+            const studyBtn = document.getElementById('btn-study-mode');
+            const gameBtn = document.getElementById('btn-game-mode');
+            const studyArea = document.getElementById('vocab-study-area');
+            const gameArea = document.getElementById('vocab-game-area');
+
+            if(mode === 'study') {
+                studyArea.classList.remove('hidden');
+                gameArea.classList.add('hidden');
+                studyBtn.className = 'px-4 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition';
+                gameBtn.className = 'px-4 py-2 bg-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-300 transition';
+                if(gameInterval) clearInterval(gameInterval);
+            } else {
+                studyArea.classList.add('hidden');
+                gameArea.classList.remove('hidden');
+                gameBtn.className = 'px-4 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition';
+                studyBtn.className = 'px-4 py-2 bg-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-300 transition';
+            }
+        }
+
+        // 게임 로직
+        let gameScore = 0; let gameLives = 5; let isPlaying = false;
+        let fallingWords = []; let gameInterval; let spawnInterval;
+        const gameBoard = document.getElementById('game-board');
+        const gameInput = document.getElementById('game-input');
+
+        function startGame() {
+            document.getElementById('game-start-overlay').classList.add('hidden');
+            document.getElementById('game-over-overlay').classList.add('hidden');
+            gameInput.disabled = false; gameInput.value = ''; gameInput.focus();
+            gameScore = 0; gameLives = 5; fallingWords = []; isPlaying = true;
+            updateGameUI();
+            document.querySelectorAll('.falling-word').forEach(el => el.remove());
+            gameInterval = setInterval(updateWordsPosition, 50);
+            spawnInterval = setInterval(spawnWord, 2000);
+        }
+
+        function resetGame() { clearInterval(gameInterval); clearInterval(spawnInterval); startGame(); }
+
+        function spawnWord() {
+            if(!isPlaying) return;
+            const randomVocab = vocabList[Math.floor(Math.random() * vocabList.length)];
+            const wordEl = document.createElement('div');
+            wordEl.className = 'falling-word text-xl';
+            wordEl.innerHTML = `${randomVocab.word}<span class="meaning">${randomVocab.meaning}</span>`;
+            
+            const boardWidth = gameBoard.clientWidth;
+            const leftPos = Math.random() * (boardWidth - 180) + 10;
+            wordEl.style.left = leftPos + 'px'; wordEl.style.top = '-60px';
+            
+            gameBoard.appendChild(wordEl);
+            fallingWords.push({ element: wordEl, text: randomVocab.word, top: -60, speed: 1.5 + Math.random() * 2 });
+        }
+
+        function updateWordsPosition() {
+            const boardHeight = gameBoard.clientHeight;
+            for (let i = fallingWords.length - 1; i >= 0; i--) {
+                const fw = fallingWords[i];
+                fw.top += fw.speed; fw.element.style.top = fw.top + 'px';
+                if (fw.top > boardHeight - 50) {
+                    fw.element.remove(); fallingWords.splice(i, 1);
+                    gameLives--; updateGameUI();
+                    if (gameLives <= 0) gameOver();
+                }
+            }
+        }
+
+        function updateGameUI() {
+            document.getElementById('game-score').innerText = gameScore;
+            document.getElementById('game-lives').innerText = gameLives;
+        }
+
+        function gameOver() {
+            isPlaying = false; clearInterval(gameInterval); clearInterval(spawnInterval);
+            gameInput.disabled = true;
+            document.getElementById('game-over-overlay').classList.remove('hidden');
+            document.getElementById('final-score').innerText = gameScore;
+        }
+
+        gameInput.addEventListener('keydown', function(e) {
+            if(e.key === 'Enter' && isPlaying) {
+                const typedText = e.target.value.trim();
+                let hit = false;
+                for (let i = 0; i < fallingWords.length; i++) {
+                    if (fallingWords[i].text === typedText) {
+                        fallingWords[i].element.style.backgroundColor = '#dcfce7';
+                        fallingWords[i].element.style.color = '#166534';
+                        fallingWords[i].element.innerHTML = '정답!';
+                        const elToRemove = fallingWords[i].element;
+                        setTimeout(() => elToRemove.remove(), 300);
+                        fallingWords.splice(i, 1);
+                        gameScore += 10; hit = true; updateGameUI();
+                        break;
+                    }
+                }
+                if(hit) e.target.value = '';
+            }
+        });
+
+
+        // --- 3. 퀴즈 및 구글 시트 연동(GAS) 로직 ---
+        const quizQuestions = [
+            { type: "OX", qNum: 1, question: "글을 읽을 때 자신의 독서 상황이나 읽기 과정을 점검하고 조정하며 읽으면 글의 내용을 깊이 있게 이해할 수 있다.", options: ["O", "X"], answer: 0, explanation: "점검하고 조정하며 읽으면 글의 내용을 깊이 있게 이해하고 읽기 목적을 달성할 수 있습니다." },
+            { type: "OX", qNum: 2, question: "글을 읽기 전에는 이어질 내용을 예측하며 글쓴이의 의도를 파악하는 것이 가장 중요하다.", options: ["O", "X"], answer: 1, explanation: "이어질 내용을 예측하고 글쓴이의 의도를 파악하는 것은 '읽는 중'에 주로 하는 활동입니다. 읽기 전에는 훑어보기와 예측하기를 합니다." },
+            { type: "단답형", qNum: 3, question: "경제학에서 어떤 재화를 아주 조금씩 추가로 소비하면서 느끼는 만족감을 의미하는 용어는 무엇인가?", answer: "한계 효용", explanation: "본문에서 첫사랑을 잊지 못하는 이유를 설명하기 위해 도입한 '한계 효용'에 대한 설명입니다." },
+            { type: "단답형", qNum: 4, question: "글을 읽는 과정에서 자신의 읽기 과정을 살펴보고 목표에 도달할 수 있도록 알맞게 바꾸어 가는 능동적인 행위를 두 어절로 쓰시오.", answer: "점검과 조정", explanation: "자신의 과정을 살펴보는 '점검', 기준에 맞게 맞추어 가는 '조정'입니다." },
+            { type: "객관식", qNum: 5, question: "읽을 글을 선정할 때 고려해야 할 요소로 가장 거리가 <b>먼</b> 것은?", options: ["자신의 흥미나 관심사", "글의 난이도", "독서의 형태나 확보할 수 있는 독서 시간", "책의 무게와 종이 재질", "자신의 독서 목적"], answer: 3, explanation: "책의 물리적 무게나 재질보다는 독서 목적, 흥미, 수준, 시간 등이 핵심 고려 요소입니다." },
+            { type: "객관식", qNum: 6, question: "다음 중 '읽는 중' 점검·조정 활동으로 적절하지 <b>않은</b> 것은?", options: ["중심 내용 파악하기", "글의 제목과 차례 훑어보기", "이해되지 않는 단어의 뜻 찾아보기", "이어질 내용 예측하며 읽기", "글쓴이의 생각에 공감하거나 비판하기"], answer: 1, explanation: "글의 제목과 차례를 훑어보는 것은 글을 '읽기 전'에 하는 준비 활동입니다." },
+            { type: "객관식", qNum: 7, question: "이 단원의 제재인 「우리는 왜 첫사랑 이야기를 좋아할까」에 대한 설명으로 알맞은 것은?", options: ["비판적 성격의 논설문이다.", "첫사랑에 성공하는 방법을 알려준다.", "무한 리필 식당의 사례로 기회비용을 설명한다.", "인간의 심리를 경제 원리에 대입하여 설명하고 있다.", "소설 창작의 기법을 경제학적 관점에서 분석한 글이다."], answer: 3, explanation: "한계 효용 체감의 법칙이라는 경제 원리를 인간의 심리(첫사랑을 좋아하는 이유)에 대입하여 설명한 글입니다." },
+            { type: "객관식", qNum: 8, question: "글쓴이가 한계 효용 체감의 법칙이 적용되는 예로 들지 <b>않은</b> 것은?", options: ["첫사랑의 강렬한 기억", "무한 리필 식당에서 음식을 먹을 때의 만족감", "처음으로 두발자전거 타기에 성공했을 때의 뿌듯함", "중학교 입학 첫날의 긴장감", "시험에서 100점을 받았을 때의 기쁨"], answer: 4, explanation: "글에서는 첫사랑, 무한 리필 식당, 두발자전거, 첫 여행 등을 예로 들었으나 시험 100점 사례는 나오지 않습니다." },
+            { type: "객관식", qNum: 9, question: "서아가 책을 읽다가 '재화'라는 단어의 뜻을 몰라 멈추었다. 가장 바람직한 행동은?", options: ["중요하지 않은 단어라 생각하고 넘어간다.", "앞뒤 문맥을 살펴보거나 국어사전을 찾아 뜻을 파악한다.", "책 읽기를 아예 포기하고 다른 책을 고른다.", "단어의 뜻을 임의로 상상하여 읽기를 마친다.", "그 단어가 나오는 문단 전체를 통째로 건너뛴다."], answer: 1, explanation: "모르는 단어가 나오면 문맥을 통해 유추하거나 사전을 찾아 의미를 정확히 파악해야 합니다." },
+            { type: "객관식", qNum: 10, question: "글을 다 '읽은 후'에 하는 활동으로 가장 적절한 것은?", options: ["글의 내용을 예측하며 읽기", "궁금하거나 알고 싶은 내용 질문 만들기", "새롭게 알게 된 점이나 깨달은 점 정리하기", "이해가 안 되는 부분을 앞으로 돌아가 다시 읽기", "글의 표지를 보고 주제 짐작하기"], answer: 2, explanation: "알게 된 점 정리하기, 중심 내용 요약하기 등은 독서를 마무리하는 '읽은 후' 활동입니다." }
+        ];
+
+        const circleNums = ['①', '②', '③', '④', '⑤'];
+        let studentInfo = {}; // 제출용 학생 정보 저장
+
+        function startQuiz() {
+            studentInfo.grade = document.getElementById('info-grade').value;
+            studentInfo.cls = document.getElementById('info-class').value;
+            studentInfo.num = document.getElementById('info-num').value;
+            studentInfo.name = document.getElementById('info-name').value.trim();
+
+            if(!studentInfo.grade || !studentInfo.cls || !studentInfo.num || !studentInfo.name) {
+                alert("인적 사항을 모두 입력해주세요!"); return;
+            }
+
+            document.getElementById('student-display-info').innerText = `${studentInfo.grade}학년 ${studentInfo.cls}반 ${studentInfo.num}번 ${studentInfo.name} 학생`;
+            document.getElementById('quiz-intro').classList.add('hidden');
+            document.getElementById('quiz-area').classList.remove('hidden');
+            renderQuestions();
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((q, index) => {
+                let html = `<div class="p-8 bg-white border border-gray-200 rounded-xl shadow-sm transition-colors duration-300" id="question-box-${index}" data-answered="false">`;
+                html += `<h4 class="text-xl font-bold text-gray-800 mb-5 leading-relaxed"><span class="text-blue-600 mr-2 text-2xl">Q${q.qNum}.</span>${q.question}</h4>`;
+                
+                if (q.type === 'OX') {
+                    html += `<div class="grid grid-cols-2 gap-4">`;
+                    q.options.forEach((opt, optIndex) => {
+                        html += `
+                            <label class="flex items-center justify-center p-4 border-2 rounded-xl hover:bg-blue-50 cursor-pointer transition">
+                                <input type="radio" name="q${index}" value="${optIndex}" onchange="checkAnswer(${index})" class="w-6 h-6 text-blue-600">
+                                <span class="ml-3 font-extrabold text-2xl text-gray-700">${opt}</span>
+                            </label>
+                        `;
+                    });
+                    html += `</div>`;
+                } else if (q.type === '객관식') {
+                    html += `<div class="space-y-3">`;
+                    q.options.forEach((opt, optIndex) => {
+                        html += `
+                            <label class="flex items-center p-4 border rounded-xl hover:bg-blue-50 cursor-pointer transition">
+                                <input type="radio" name="q${index}" value="${optIndex}" onchange="checkAnswer(${index})" class="w-5 h-5 text-blue-600">
+                                <span class="ml-4 text-lg text-gray-800"><span class="font-bold mr-2 text-blue-700">${circleNums[optIndex]}</span> ${opt}</span>
+                            </label>
+                        `;
+                    });
+                    html += `</div>`;
+                } else if (q.type === '단답형') {
+                    html += `
+                        <input type="text" name="q${index}" placeholder="정답을 입력하고 엔터(Enter)를 누르세요" 
+                        onblur="checkAnswer(${index})" onkeydown="if(event.key==='Enter') { event.preventDefault(); checkAnswer(${index}); }"
+                        class="w-full p-4 border-2 rounded-xl focus:ring-4 focus:ring-blue-300 outline-none text-xl font-bold text-blue-900 text-center">
+                    `;
+                }
+                
+                html += `
+                    <div id="explanation-${index}" class="hidden mt-6 p-5 rounded-xl border-l-4 text-base shadow-inner">
+                    </div>
+                </div>`;
+                
+                container.innerHTML += html;
+            });
+        }
+
+        function checkAnswer(index, forceWrong = false) {
+            const q = quizQuestions[index];
+            const qBox = document.getElementById(`question-box-${index}`);
+            const expBox = document.getElementById(`explanation-${index}`);
+            
+            if (qBox.dataset.answered === 'true') return;
+
+            let userAnswer = null;
+            if (!forceWrong) {
+                if (q.type === 'OX' || q.type === '객관식') {
+                    const checked = document.querySelector(`input[name="q${index}"]:checked`);
+                    if (checked) userAnswer = checked.value;
+                } else {
+                    const input = document.querySelector(`input[name="q${index}"]`);
+                    if (input && input.value.trim()) userAnswer = input.value;
+                }
+                if (userAnswer === null) return;
+            }
+
+            let isCorrect = false;
+            if (!forceWrong && userAnswer !== null) {
+                if (q.type === 'OX' || q.type === '객관식') {
+                    if (parseInt(userAnswer) === q.answer) isCorrect = true;
+                } else {
+                    if (userAnswer.replace(/\s+/g, '') === q.answer.replace(/\s+/g, '')) isCorrect = true;
+                }
+            }
+
+            qBox.dataset.answered = 'true';
+            expBox.classList.remove('hidden');
+            
+            if (isCorrect) {
+                qBox.classList.add('correct-bg');
+                expBox.classList.add('border-green-500', 'bg-green-50');
+                expBox.innerHTML = `<p class="font-extrabold text-green-700 text-xl mb-2">O 정답입니다!</p><p class="text-gray-700 leading-relaxed">${q.explanation}</p>`;
+            } else {
+                qBox.classList.add('wrong-bg');
+                expBox.classList.add('border-red-500', 'bg-red-50');
+                let correctDisplay = (q.type === '단답형') ? q.answer : (q.type === 'OX' ? q.options[q.answer] : `${circleNums[q.answer]} ${q.options[q.answer]}`);
+                expBox.innerHTML = `<p class="font-extrabold text-red-700 text-xl mb-2">X 틀렸습니다. (정답: ${correctDisplay})</p><p class="text-gray-700 leading-relaxed">${q.explanation}</p>`;
+            }
+
+            const inputs = qBox.querySelectorAll('input');
+            inputs.forEach(input => input.disabled = true);
+        }
+
+        // 최종 제출 및 구글 시트 연동(내부 프로토콜)
+        function submitQuiz(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('quiz-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerText = "제출 중...";
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            let score = 0;
+            const pointsPerQ = 10;
+            const details = [];
+
+            quizQuestions.forEach((q, index) => {
+                const qBox = document.getElementById(`question-box-${index}`);
+                if (qBox.dataset.answered !== 'true') {
+                    checkAnswer(index, true); 
+                }
+                
+                let isCorrect = qBox.classList.contains('correct-bg');
+                if (isCorrect) score += pointsPerQ;
+                
+                // 학생 입력 답 추출
+                let uAnsText = "미입력";
+                if(q.type === '단답형') {
+                    const inp = document.querySelector(`input[name="q${index}"]`);
+                    if(inp && inp.value.trim()) uAnsText = inp.value;
+                } else {
+                    const checked = document.querySelector(`input[name="q${index}"]:checked`);
+                    if(checked) {
+                        let idx = parseInt(checked.value);
+                        uAnsText = String(idx + 1); // 응답 내용을 번호(1~5)로 수집
+                    }
+                }
+
+                details.push({
+                    answer: uAnsText,
+                    correct: isCorrect ? "O" : "X"
+                });
+            });
+
+            // 백엔드로 전송할 페이로드(데이터 꾸러미)
+            const payload = {
+                grade: studentInfo.grade,
+                cls: studentInfo.cls,
+                num: studentInfo.num,
+                name: studentInfo.name,
+                score: score,
+                details: details
+            };
+
+            // 구글 앱스 스크립트 내부 프로토콜 호출
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.withSuccessHandler(function(response) {
+                    showFinalResult(score, true);
+                }).withFailureHandler(function(err) {
+                    alert("데이터 전송에 실패했습니다. 선생님께 문의하세요.");
+                    showFinalResult(score, false);
+                }).saveData(payload);
+            } else {
+                // 테스트/미리보기 환경용 Mock (연결 없이 콘솔 출력만)
+                console.log("Mock 저장 완료 (구글 앱스 스크립트 환경에서만 실제 기록됨):", payload);
+                setTimeout(() => showFinalResult(score, true), 1000);
+            }
+        }
+
+        function showFinalResult(score, isSuccess) {
+            document.getElementById('quiz-submit-btn').classList.add('hidden');
+            const resultDiv = document.getElementById('quiz-result');
+            const scoreDisplay = document.getElementById('quiz-score-display');
+            resultDiv.classList.remove('hidden');
+            scoreDisplay.innerText = `${score} / 100점`;
+            
+            if(score === 100) scoreDisplay.className = "text-5xl font-extrabold text-blue-600 mb-5";
+            else if(score >= 80) scoreDisplay.className = "text-5xl font-extrabold text-green-600 mb-5";
+            else scoreDisplay.className = "text-5xl font-extrabold text-red-500 mb-5";
+
+            if(!isSuccess) {
+                document.getElementById('submit-status-msg').innerText = "결과 전송에 실패했습니다. 화면을 캡처해 두세요.";
+                document.getElementById('submit-status-msg').classList.add('text-red-600', 'font-bold');
+            }
+
+            setTimeout(() => {
+                window.scrollTo({ top: resultDiv.offsetTop - 100, behavior: 'smooth' });
+            }, 300);
+        }
+        
+    </script>
+</body>
+</html>
